@@ -1,0 +1,5 @@
+# cmd.exe misparses batch files with LF endings (Thai text, labels and
+# parenthesised blocks break and the window closes). GitHub's ZIP download
+# serves exactly what is stored, so store these with CRLF and never convert.
+*.bat -text
+*.cmd -text

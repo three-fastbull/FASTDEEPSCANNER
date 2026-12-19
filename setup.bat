@@ -3,6 +3,17 @@ chcp 65001 >nul
 setlocal EnableDelayedExpansion
 cd /d "%~dp0"
 title ติดตั้ง FastDeep Scanner
+rem Double-clicking setup inside the ZIP runs a lone copy from a temp folder,
+rem where none of the other files exist; say so instead of failing silently.
+if not exist "%~dp0fastdeep_scanner\__init__.py" (
+  echo.
+  echo   [ยังไม่ได้แตกไฟล์ ZIP]
+  echo   คลิกขวาที่ไฟล์ ZIP แล้วเลือก Extract All ก่อน
+  echo   จากนั้นเข้าโฟลเดอร์ FASTDEEPSCANNER-main ที่แตกออกมา แล้วเปิด setup อีกครั้ง
+  echo.
+  pause
+  exit /b 1
+)
 
 echo.
 echo   ============================================
