@@ -1,4 +1,5 @@
 @echo off
+chcp 65001 >nul
 rem Locate a usable Python and leave it in FASTDEEP_PYTHON for the caller.
 rem Every entry point calls this instead of hard-coding a path, because a path
 rem that exists on the author's machine does not exist on a student's.
@@ -44,12 +45,25 @@ if exist "%BUNDLED%" (
   if not errorlevel 1 goto :found
 )
 
+rem 6. Nothing usable: fetch the private copy now. A folder extracted fresh
+rem    from the ZIP has no .\python until setup runs, and every entry point
+rem    lands here, so heal it once instead of failing at each one.
+if exist "%~dp0_get_python.ps1" (
+  echo กำลังโหลด Python ตัวพกพามาไว้ในโฟลเดอร์นี้ ประมาณ 11 MB...
+  powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0_get_python.ps1" >nul 2>&1
+  if exist "%~dp0python\python.exe" (
+    call :check "%~dp0python\python.exe"
+    if not errorlevel 1 goto :found
+  )
+)
+
 echo.
-echo [ไม่พบ Python 3.11 ขึ้นไปบนเครื่องนี้]
+echo [ไม่พบ Python และโหลดเองไม่สำเร็จ]
 echo.
-echo   วิธีแก้: ติดตั้ง Python 3.12 จาก https://www.python.org/downloads/
-echo   ตอนติดตั้ง ต้องติ๊กช่อง "Add Python to PATH" ด้วย
-echo   ติดตั้งเสร็จแล้วให้ปิดหน้าต่างนี้ แล้วเปิดใหม่อีกครั้ง
+echo   1. ตรวจว่าต่ออินเทอร์เน็ตอยู่ และโปรแกรมกันไวรัสไม่ได้บล็อก
+echo   2. ดับเบิลคลิกไฟล์ setup ในโฟลเดอร์นี้อีกครั้ง
+echo   3. ถ้ายังไม่ได้ ให้ติดตั้ง Python 3.12 จาก https://www.python.org/downloads/
+echo      และติ๊กช่อง "Add Python to PATH" ตอนติดตั้ง
 echo.
 exit /b 1
 

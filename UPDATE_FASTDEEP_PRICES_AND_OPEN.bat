@@ -1,5 +1,10 @@
 @echo off
+chcp 65001 >nul
 cd /d "%~dp0"
+rem A folder setup never ran in has no prices, statements or email yet;
+rem refreshing prices alone would open a half-empty app, so install first.
+if not exist ".env" goto :needsetup
+if not exist "data\fastdeep_prices.csv" goto :needsetup
 call "%~dp0_find_python.bat"
 if errorlevel 1 pause & exit /b 1
 echo กำลังดึงราคาล่าสุดจาก Yahoo Finance...
@@ -18,3 +23,11 @@ if not exist "data\fastdeep_hall_prices.csv" (
 echo.
 echo กำลังเปิด FastDeep Scanner...
 call "%~dp0OPEN_FASTDEEP_SCANNER.bat"
+exit /b 0
+
+:needsetup
+echo.
+echo   โฟลเดอร์นี้ยังไม่ได้ติดตั้ง - จะเริ่มติดตั้งให้ตอนนี้ (setup)
+echo   ถ้าเคยติดตั้งไว้ที่โฟลเดอร์อื่น ปิดหน้าต่างนี้ แล้วเปิดไฟล์จากโฟลเดอร์เดิมแทน
+echo.
+call "%~dp0setup.bat"
