@@ -77,6 +77,13 @@ if errorlevel 1 (
 )
 echo.
 
+echo         ราคารายเดือนย้อนหลัง 10 ปี สำหรับหน้า Hall of Fame (ประมาณ 1-2 นาที)...
+rem Hall of Fame reads its own monthly file; without it the page stays empty
+rem until the Saturday refresh. A failure here never blocks the install.
+"%FASTDEEP_PYTHON%" -m fastdeep_scanner update-prices --universe data\fastdeep_universe.csv --out data\fastdeep_hall_prices.csv --range 10y --interval 1mo --pause 0.05 --min-success-ratio 0.90 --workers 6 --request-timeout 12 --deadline-seconds 900
+if errorlevel 1 echo         ยังได้ไม่ครบ - ระบบจะดึงต่อเองในการอัปเดตรอบถัดไป
+echo.
+
 echo   [4/5] ดึงงบการเงินจาก SEC EDGAR (ประมาณ 15 นาที)...
 "%FASTDEEP_PYTHON%" -m fastdeep_scanner update-sec-financials --universe data\fastdeep_universe.csv --cache-dir data\financial_cache --groups SP500,NASDAQ100,SP400 --pause 0.20 --request-timeout 30 --cache-max-age-hours 168 --retries 2 --coverage-out data\fastdeep_financial_coverage.json --ticker-cache data\sec_company_tickers.json
 if errorlevel 1 (

@@ -94,13 +94,18 @@ try {
     & $python -m fastdeep_scanner update-sec-financials --universe data\fastdeep_universe.csv --cache-dir data\financial_cache --groups SP500,NASDAQ100,SP400 --pause 0.20 --request-timeout 30 --cache-max-age-hours 168 --retries 2 --coverage-out data\fastdeep_financial_coverage.json --ticker-cache data\sec_company_tickers.json 2>&1 | ForEach-Object { Write-DailyLog "sec: $_" }
     if ($LASTEXITCODE -ne 0) { Write-DailyLog "sec: refresh unavailable, keeping previous verified cache" }
 
-    # Yahoo remains the weekly fallback for markets outside SEC coverage.
-    if ((Get-Date).DayOfWeek -eq [DayOfWeek]::Saturday) {
-        # Hall of Fame uses compact monthly adjusted prices. Keeping this in a
-        # separate file avoids loading ten years of daily bars into the scanner.
+    # Hall of Fame uses compact monthly adjusted prices. Keeping this in a
+    # separate file avoids loading ten years of daily bars into the scanner.
+    # Weekly is enough for month-end prices, but a machine that has never had
+    # the file must not wait up to a week with an empty Hall of Fame page.
+    $hallMissing = -not (Test-Path -LiteralPath "data\fastdeep_hall_prices.csv")
+    if ($hallMissing -or (Get-Date).DayOfWeek -eq [DayOfWeek]::Saturday) {
         & $python -m fastdeep_scanner update-prices --universe data\fastdeep_universe.csv --out data\fastdeep_hall_prices.csv --range 10y --interval 1mo --pause 0.05 --min-success-ratio 0.97 --workers 6 --request-timeout 12 2>&1 | ForEach-Object { Write-DailyLog "hall prices: $_" }
         if ($LASTEXITCODE -ne 0) { Write-DailyLog "hall prices: refresh failed, keeping previous monthly history" }
+    }
 
+    # Yahoo remains the weekly fallback for markets outside SEC coverage.
+    if ((Get-Date).DayOfWeek -eq [DayOfWeek]::Saturday) {
         & $python -m fastdeep_scanner update-financials --universe data\fastdeep_universe.csv --cache-dir data\financial_cache --pause 0.75 --workers 1 --request-timeout 20 --cache-max-age-hours 168 --retries 2 --coverage-out data\fastdeep_financial_coverage.json 2>&1 | ForEach-Object { Write-DailyLog "financials: $_" }
         if ($LASTEXITCODE -ne 0) { Write-DailyLog "financials: refresh incomplete, keeping verified cache" }
     }

@@ -11,6 +11,10 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
+if not exist "data\fastdeep_hall_prices.csv" (
+  echo กำลังดึงราคาย้อนหลัง 10 ปี สำหรับหน้า Hall of Fame...
+  "%FASTDEEP_PYTHON%" -m fastdeep_scanner update-prices --universe data\fastdeep_universe.csv --out data\fastdeep_hall_prices.csv --range 10y --interval 1mo --pause 0.05 --min-success-ratio 0.90 --workers 6 --request-timeout 12 --deadline-seconds 900
+)
 echo.
 echo กำลังเปิด FastDeep Scanner...
 call "%~dp0OPEN_FASTDEEP_SCANNER.bat"
